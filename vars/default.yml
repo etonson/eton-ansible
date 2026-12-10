@@ -5,7 +5,7 @@ nvim_repo: "git@github.com:etonson/eton-nvim.git"
 desktop_repo: "git@github.com:etonson/eton-desktop.git"
 dotfiles_version: "bfd9c8284c9ea42de40eeacdbfc5f8a9f0dbce94"
 nvim_version: "30ad4467786c7bead6379ffddbcfdb7267dedb03"
-desktop_version: "68ac92c6fddf2d8c26ea17ab4a40cedc20ab9869"
+desktop_version: "769da7859eecd784671aea4cf502f98ba80a88df"
 
 # Local destinations
 dotfiles_dest_dir: "{{ ansible_user_dir }}/eton-dotfiles"

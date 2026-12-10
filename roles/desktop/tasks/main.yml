@@ -42,13 +42,27 @@
       register: desktop_extension
       failed_when: false
 
+    - name: Check the pinned panel text stylesheet
+      stat:
+        path: "{{ desktop_dest_dir }}/extensions/panel-text@eton-desktop/stylesheet.css"
+        checksum_algorithm: sha256
+      register: desktop_panel_text_source
+
+    - name: Check the installed panel text stylesheet
+      stat:
+        path: "{{ ansible_user_dir }}/.local/share/gnome-shell/extensions/panel-text@eton-desktop/stylesheet.css"
+        checksum_algorithm: sha256
+      register: desktop_panel_text
+
     - name: Decide whether assets need installing
       set_fact:
         desktop_assets_current: >-
           {{ desktop_tela.stat.exists
              and desktop_extension.content is defined
              and (desktop_extension.content | b64decode | from_json).version
-                 == (desktop_sources.content | b64decode | from_json).blur_my_shell.version }}
+                 == (desktop_sources.content | b64decode | from_json).blur_my_shell.version
+             and desktop_panel_text.stat.exists
+             and desktop_panel_text.stat.checksum == desktop_panel_text_source.stat.checksum }}
 
     - name: Install icons and Blur my Shell, then apply the profile
       command: "{{ desktop_dest_dir }}/scripts/install.sh"

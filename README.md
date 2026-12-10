@@ -60,7 +60,7 @@ This playbook is designed to fetch the latest configurations directly from remot
 
 ### 5. `desktop` Role (GNOME Appearance, workspace only)
 * Clones `desktop_repo` (`git@github.com:etonson/eton-desktop.git`) to `~/eton-desktop` at the pinned `desktop_version`.
-* Runs `scripts/install.sh` when the Tela-dark icons are missing or the installed Blur my Shell version differs from the repo's `config/sources.json`; otherwise runs only `scripts/settings.py apply`, which reports no change when the desktop already matches the profile.
+* Runs `scripts/install.sh` when the Tela-dark icons are missing or the installed Blur my Shell version differs from the repo's `config/sources.json`, or the installed `panel-text@eton-desktop` stylesheet differs from the repo's copy; otherwise runs only `scripts/settings.py apply`, which reports no change when the desktop already matches the profile.
 * Needs a terminal inside the GNOME session (session D-Bus). Without one, the role prints a message and skips instead of failing.
 * Not included in `playbooks/homelab.yml`.
 
