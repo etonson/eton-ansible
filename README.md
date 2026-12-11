@@ -60,7 +60,8 @@ This playbook is designed to fetch the latest configurations directly from remot
 
 ### 5. `desktop` Role (GNOME Appearance, workspace only)
 * Clones `desktop_repo` (`git@github.com:etonson/eton-desktop.git`) to `~/eton-desktop` at the pinned `desktop_version`.
-* Runs `scripts/install.sh` when the Tela-dark icons are missing or the installed Blur my Shell version differs from the repo's `config/sources.json`, or the installed `panel-text@eton-desktop` stylesheet differs from the repo's copy; otherwise runs only `scripts/settings.py apply`, which reports no change when the desktop already matches the profile.
+* Runs `./eton-desktop apply <desktop_mode> --install` (defaults to `liquid-glass`; supports `liquid-glass`, `forest-retreat`, `classic-dark`, or any mode under `eton-desktop/modes/`). Asset checks/installation and mode switching are handled idempotently inside `eton-desktop`, reporting no change when the desktop already matches.
+* Override the mode at runtime with `-e desktop_mode=forest-retreat` or set `desktop_mode` in `vars/default.yml`.
 * Needs a terminal inside the GNOME session (session D-Bus). Without one, the role prints a message and skips instead of failing.
 * Not included in `playbooks/homelab.yml`.
 
@@ -109,6 +110,7 @@ To customize your installation, modify [vars/default.yml](file:///home/sixson/et
 
 * `install_bun`: Set to `true` or `false` to toggle the installation of Bun.
 * `install_podman`: Set to `true` or `false` to toggle the installation of Podman.
+* `desktop_mode`: Desktop appearance strategy passed to `eton-desktop` (`liquid-glass`, `forest-retreat`, `classic-dark`).
 * `dotfiles_repo` & `nvim_repo`: Set to customize your Git remote source URLs.
 
 ## Restoring SSH identities

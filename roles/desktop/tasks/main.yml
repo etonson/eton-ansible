@@ -23,54 +23,13 @@
       inside GNOME to apply the desktop appearance.
   when: not desktop_session_ready
 
-- name: Apply desktop appearance
+- name: Apply desktop appearance mode
+  command:
+    argv:
+      - "{{ desktop_dest_dir }}/eton-desktop"
+      - apply
+      - "{{ desktop_mode | default('liquid-glass') }}"
+      - --install
+  register: desktop_apply
+  changed_when: "'Already up to date.' not in desktop_apply.stdout"
   when: desktop_session_ready
-  block:
-    - name: Check if Tela-dark icons are installed
-      stat:
-        path: "{{ ansible_user_dir }}/.local/share/icons/Tela-dark/index.theme"
-      register: desktop_tela
-
-    - name: Read pinned Blur my Shell version
-      slurp:
-        src: "{{ desktop_dest_dir }}/config/sources.json"
-      register: desktop_sources
-
-    - name: Read installed Blur my Shell metadata
-      slurp:
-        src: "{{ ansible_user_dir }}/.local/share/gnome-shell/extensions/blur-my-shell@aunetx/metadata.json"
-      register: desktop_extension
-      failed_when: false
-
-    - name: Check the pinned panel text stylesheet
-      stat:
-        path: "{{ desktop_dest_dir }}/extensions/panel-text@eton-desktop/stylesheet.css"
-        checksum_algorithm: sha256
-      register: desktop_panel_text_source
-
-    - name: Check the installed panel text stylesheet
-      stat:
-        path: "{{ ansible_user_dir }}/.local/share/gnome-shell/extensions/panel-text@eton-desktop/stylesheet.css"
-        checksum_algorithm: sha256
-      register: desktop_panel_text
-
-    - name: Decide whether assets need installing
-      set_fact:
-        desktop_assets_current: >-
-          {{ desktop_tela.stat.exists
-             and desktop_extension.content is defined
-             and (desktop_extension.content | b64decode | from_json).version
-                 == (desktop_sources.content | b64decode | from_json).blur_my_shell.version
-             and desktop_panel_text.stat.exists
-             and desktop_panel_text.stat.checksum == desktop_panel_text_source.stat.checksum }}
-
-    - name: Install icons and Blur my Shell, then apply the profile
-      command: "{{ desktop_dest_dir }}/scripts/install.sh"
-      changed_when: true
-      when: not desktop_assets_current
-
-    - name: Apply the desktop profile
-      command: "{{ desktop_dest_dir }}/scripts/settings.py apply"
-      register: desktop_apply
-      changed_when: "'Already up to date.' not in desktop_apply.stdout"
-      when: desktop_assets_current
